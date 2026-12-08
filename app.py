@@ -24,7 +24,7 @@ def init_session_state():
     if 'confirm_delete' not in st.session_state:
         st.session_state.confirm_delete = False
     if 'current_datetime' not in st.session_state:
-        st.session_state.current_datetime = "2025-02-17 18:26:54"
+        st.session_state.current_datetime = datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")
 
 def clear_user_data(user_id):
     """Clear all user's file data from database"""
@@ -184,7 +184,7 @@ def render_sidebar(current_user):
     st.sidebar.markdown(f"""
     **Welcome, {current_user.username}!**
     
-    **Current Date and Time:** {st.session_state.current_datetime}
+    **Current Date and Time:** {datetime.utcnow().strftime("%Y-%m-%d %H:%M:%S")} UTC
     """)
     
     # Logout button
@@ -222,14 +222,14 @@ def render_sidebar(current_user):
 
 def main():
     st.set_page_config(
-        page_title="Cipher Box",
+        page_title="Secure File Encryption System",
         page_icon="🔒",
         layout="wide"
     )
     
     init_session_state()
     
-    st.title("Cipher Box")
+    st.title("Secure File Encryption System")
     
     if not st.session_state.user_id:
         tab1, tab2 = st.tabs(["Login", "Register"])
