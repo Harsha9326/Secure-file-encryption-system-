@@ -5,7 +5,7 @@ from datetime import datetime
 import os
 
 # Database configuration
-DATABASE_NAME = "secure_database.db"
+DATABASE_NAME = os.environ.get("SFES_DATABASE_PATH", "sfes_runtime.db")
 DATABASE_URL = f"sqlite:///{DATABASE_NAME}"
 
 Base = declarative_base()
