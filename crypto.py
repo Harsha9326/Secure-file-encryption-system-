@@ -2,6 +2,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa, padding
 from cryptography.hazmat.primitives import serialization, hashes
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 from cryptography.fernet import Fernet
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 import os
 import base64
@@ -42,20 +43,9 @@ class CryptoManager:
             # Generate a random symmetric key
             symmetric_key = os.urandom(32)
             
-            # Generate a random IV
-            iv = os.urandom(16)
-            
-            # Create cipher for symmetric encryption
-            cipher = Cipher(algorithms.AES(symmetric_key), modes.CBC(iv))
-            encryptor = cipher.encryptor()
-            
-            # Pad the data
-            pad_length = 16 - (len(file_data) % 16)
-            padded_data = file_data + bytes([pad_length] * pad_length)
-            
-            # Encrypt the file data with symmetric key
-            encrypted_data = encryptor.update(padded_data) + encryptor.finalize()
-            
+            nonce = os.urandom(12)
+            encrypted_data = AESGCM(symmetric_key).encrypt(nonce, file_data, b'SFES2')
+
             # Encrypt the symmetric key with RSA public key
             if isinstance(public_key, bytes):
                 public_key = serialization.load_pem_public_key(public_key)
@@ -70,7 +60,7 @@ class CryptoManager:
             )
             
             # Combine IV, encrypted key, and encrypted data
-            return base64.b64encode(iv + len(encrypted_key).to_bytes(4, 'big') + encrypted_key + encrypted_data)
+            return base64.b64encode(b'SFES2' + nonce + len(encrypted_key).to_bytes(4, 'big') + encrypted_key + encrypted_data)
             
         except Exception as e:
             raise Exception(f"Failed to encrypt file: {str(e)}")
@@ -83,6 +73,16 @@ class CryptoManager:
             combined_data = base64.b64decode(encrypted_data)
             
             # Extract IV, encrypted key length, encrypted key, and encrypted data
+            if combined_data.startswith(b'SFES2'):
+                nonce = combined_data[5:17]
+                key_length = int.from_bytes(combined_data[17:21], 'big')
+                encrypted_key = combined_data[21:21+key_length]
+                payload = combined_data[21+key_length:]
+                private_key = serialization.load_pem_private_key(private_key_data, password=password.encode()) if isinstance(private_key_data, bytes) else private_key_data
+                symmetric_key = private_key.decrypt(encrypted_key, padding.OAEP(mgf=padding.MGF1(algorithm=hashes.SHA256()), algorithm=hashes.SHA256(), label=None))
+                return AESGCM(symmetric_key).decrypt(nonce, payload, b'SFES2')
+
+            # Legacy CBC files remain readable.
             iv = combined_data[:16]
             key_length = int.from_bytes(combined_data[16:20], 'big')
             encrypted_key = combined_data[20:20+key_length]
