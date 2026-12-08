@@ -1,9 +1,10 @@
-![CipherBox](https://socialify.git.ci/clueNA/CipherBox/image?font=Source+Code+Pro&language=1&name=1&owner=1&pattern=Transparent&stargazers=1&theme=Dark)
-# CipherBox 🔒
+# Secure File Encryption System
 
-CipherBox is a secure file encryption system that uses RSA and AES hybrid encryption to protect your files. Built with Python and Streamlit, it provides a user-friendly interface for file encryption and decryption while maintaining high security standards.
+This project is a fork of [CipherBox by clueNA](https://github.com/clueNA/CipherBox), licensed under Apache-2.0.
 
-## 🌐 Live Demo
+It is a secure file encryption system that uses RSA and AES hybrid encryption to protect your files. Built with Python and Streamlit, it provides a user-friendly interface for file encryption and decryption while maintaining high security standards.
+
+## 🌐 Original upstream demo
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://cipherbox.streamlit.app/)
 
 
@@ -18,7 +19,7 @@ CipherBox is a secure file encryption system that uses RSA and AES hybrid encryp
 
 ### 📁 File Management
 - Support for all file types
-- File size limit: 10MB (configurable)
+- File size limit: 100MB (configurable)
 - Encrypted file tracking
 - Secure file storage
 - Multi-user support
@@ -41,8 +42,8 @@ CipherBox is a secure file encryption system that uses RSA and AES hybrid encryp
 ### Setup
 1. Clone the repository:
 ```bash
-git clone https://github.com/clueNA/cipherbox.git
-cd cipherbox
+git clone https://github.com/Harsha9326/Secure-file-encryption-system-.git
+cd Secure-file-encryption-system-
 ```
 
 2. Install required packages:
@@ -50,12 +51,7 @@ cd cipherbox
 pip install -r requirements.txt
 ```
 
-3. Initialize the database:
-```bash
-python create_database.py
-```
-
-4. Run the application:
+3. Run the application (database tables are created automatically). Do not run `create_db.py` on an existing database: it deletes the database.
 ```bash
 streamlit run app.py
 ```
